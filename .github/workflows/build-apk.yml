@@ -30,7 +30,8 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Print Debug SHA-1
-        run: gradle signingReport --no-daemon | grep -A 5 "Variant: debug" || true
+        run: |
+          gradle signingReport --no-daemon | grep -A 5 "Variant: debug" || true
 
       - name: Prepare APK file
         run: |
