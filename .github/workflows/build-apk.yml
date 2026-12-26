@@ -30,7 +30,7 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Print Debug SHA-1
-        run: keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA1:|SHA256:" || true
+        run: keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk || true
 
       - name: Prepare APK file
         run: |
