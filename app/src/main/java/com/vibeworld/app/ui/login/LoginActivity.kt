@@ -62,9 +62,9 @@ class LoginActivity : AppCompatActivity() {
             googleSignInLauncher.launch(googleSignInClient.signInIntent)
         }
 
-        binding.btnLangAr.setOnClickListener { switchLanguage("ar") }
-        binding.btnLangEn.setOnClickListener { switchLanguage("en") }
-        binding.btnLangFr.setOnClickListener { switchLanguage("fr") }
+        binding.btnLangAr.setOnClickListener { LocaleHelper.applyLanguage("ar") }
+        binding.btnLangEn.setOnClickListener { LocaleHelper.applyLanguage("en") }
+        binding.btnLangFr.setOnClickListener { LocaleHelper.applyLanguage("fr") }
     }
 
     private fun firebaseAuthWithGoogle(idToken: String) {
@@ -92,11 +92,6 @@ class LoginActivity : AppCompatActivity() {
                 ).show()
             }
         }
-    }
-
-    private fun switchLanguage(lang: String) {
-        LocaleHelper.setLocale(this, lang)
-        recreate()
     }
 
     private fun goToMain() {
