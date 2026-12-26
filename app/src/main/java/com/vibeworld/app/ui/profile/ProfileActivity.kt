@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.vibeworld.app.R
-import com.vibeworld.app.data.repository.DemoRepository
+import [invalid URL].repository.DemoRepository
 import com.vibeworld.app.databinding.ActivityProfileBinding
 import com.vibeworld.app.ui.call.CallActivity
 
@@ -17,21 +17,19 @@ class ProfileActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         val hostId = intent.getStringExtra("host_id")
-        val host = DemoRepository.hosts.firstOrNull { it.id == hostId } ?: DemoRepository.hosts.first()
+        val host = DemoRepository.hosts.firstOrNull { [invalid URL] == hostId } ?: DemoRepository.hosts.first()
 
         binding.btnBack.setOnClickListener { finish() }
         binding.tvProfileFlag.text = host.flag
-        binding.tvProfileName.text = "${host.name}, ${host.age}  ★ ${host.rating}"
+        binding.tvProfileName.text = "${[invalid URL]}, ${host.age}  ★ ${host.rating}"
         binding.tvProfileDetails.text = buildString {
-            append("${getString(R.string.label_country)}: ${host.country}
-")
-            append("${getString(R.string.label_languages)}: ${host.languages}
-")
+            appendLine("${getString(R.string.label_country)}: ${[invalid URL]}")
+            appendLine("${getString(R.string.label_languages)}: ${host.languages}")
             append("${getString(R.string.label_job)}: ${host.job}")
         }
-        binding.tvProfileBio.text = host.bio
+        binding.tvProfileBio.text = [invalid URL]
 
-        binding.btnVideoCall.text = getString(R.string.video_rate, host.videoCoinsPerMin)
+        binding.btnVideoCall.text = getString([invalid URL]_rate, host.videoCoinsPerMin)
         binding.btnVoiceCall.text = getString(R.string.voice_rate, host.voiceCoinsPerMin)
 
         binding.btnVideoCall.setOnClickListener {
