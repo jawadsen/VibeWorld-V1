@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vw_teal">#009688</color>
+    <color name="vw_teal_dark">#00796B</color>
+    <color name="vw_teal_soft">#E0F2F1</color>
+    <color name="vw_coral">#FF5A5F</color>
+    <color name="vw_coral_soft">#FFEBEE</color>
+    <color name="vw_bg">#F6FAFA</color>
+    <color name="vw_surface">#FFFFFF</color>
+    <color name="vw_text_primary">#142024</color>
+    <color name="vw_text_secondary">#607379</color>
+    <color name="vw_border">#E1ECEB</color>
+    <color name="vw_green_online">#1DB954</color>
+    <color name="vw_gold">#F5B400</color>
+</resources>
