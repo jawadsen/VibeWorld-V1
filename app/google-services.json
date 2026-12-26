@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "30173521029",
+    "project_id": "vibeworld-v1",
+    "storage_bucket": "vibeworld-v1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:30173521029:android:4259f76d079947ac05b5ec",
+        "android_client_info": {
+          "package_name": "com.vibeworld.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBc3lpgwinkltgNfWFJ_g7aBZjL0_pVDJM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
