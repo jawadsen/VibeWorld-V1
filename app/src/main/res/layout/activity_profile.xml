@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/vw_bg"
@@ -15,40 +16,68 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- الصورة الرئيسية + زر الرجوع + شريط معرض 6 صور -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
-                android:background="@drawable/bg_teal_card">
+                android:layout_height="340dp">
 
-                <ImageButton
-                    android:id="@+id/btnBack"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:layout_margin="12dp"
-                    android:background="@drawable/bg_pill_white"
-                    android:contentDescription="@string/nav_home"
-                    android:src="@android:drawable/ic_media_previous" />
+                <ImageView
+                    android:id="@+id/ivMainPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/vw_teal_dark"
+                    android:contentDescription="@string/app_name"
+                    android:scaleType="centerCrop" />
 
                 <TextView
                     android:id="@+id/tvProfileFlag"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:text="🇲🇦"
                     android:textSize="72sp" />
+
+                <TextView
+                    android:id="@+id/btnBack"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="16dp"
+                    android:background="@drawable/bg_pill_white"
+                    android:clickable="true"
+                    android:elevation="4dp"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="←"
+                    android:textColor="@color/vw_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- شريط مصغرات الصور (حد أقصى 6) -->
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:padding="12dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/galleryContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
             </FrameLayout>
 
+            <!-- المعلومات الأساسية -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="14dp"
-                android:background="@drawable/bg_card_rounded"
                 android:orientation="vertical"
                 android:padding="16dp">
 
                 <TextView
                     android:id="@+id/tvProfileName"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/vw_text_primary"
                     android:textSize="22sp"
@@ -58,68 +87,94 @@
                     android:id="@+id/tvProfileGoal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@color/vw_coral_soft"
+                    android:layout_marginTop="10dp"
+                    android:background="#FFF0EE"
+                    android:gravity="center"
                     android:padding="10dp"
-                    android:text="@string/goal_marriage"
                     android:textColor="@color/vw_coral"
-                    android:textStyle="bold" />
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/tvProfileDetails"
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:cardBackgroundColor="@android:color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp">
+
+                    <TextView
+                        android:id="@+id/tvProfileDetails"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingExtra="6dp"
+                        android:padding="16dp"
+                        android:textColor="@color/vw_text_primary"
+                        android:textSize="14sp" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:lineSpacingExtra="6dp"
-                    android:textColor="@color/vw_text_primary"
-                    android:textSize="14sp" />
+                    app:cardBackgroundColor="@android:color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="@string/label_bio"
-                    android:textColor="@color/vw_teal_dark"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                <TextView
-                    android:id="@+id/tvProfileBio"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/vw_text_secondary"
-                    android:textSize="14sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="نبذة عني"
+                            android:textColor="@color/vw_teal_dark"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvProfileBio"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:lineSpacingExtra="4dp"
+                            android:textColor="@color/vw_text_primary"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
-    <!-- Sticky Bottom Action Bar -->
+    <!-- شريط الأزرار الثابت لتحت -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/vw_surface"
+        android:background="@android:color/white"
         android:elevation="8dp"
         android:orientation="horizontal"
         android:padding="12dp">
 
         <Button
-            android:id="@+id/btnVideoCall"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:backgroundTint="@color/vw_coral"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
-
-        <Button
             android:id="@+id/btnVoiceCall"
             android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="8dp"
+            android:layout_height="50dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/vw_teal"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+            android:backgroundTint="@color/vw_teal_dark"
+            android:textColor="@android:color/white" />
+
+        <Button
+            android:id="@+id/btnVideoCall"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/vw_coral"
+            android:textColor="@android:color/white" />
     </LinearLayout>
 </LinearLayout>
