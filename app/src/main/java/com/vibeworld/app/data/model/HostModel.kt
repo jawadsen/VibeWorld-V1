@@ -8,6 +8,10 @@ data class HostModel(
     val country: String = "",
     val city: String = "",
     val flag: String = "",
+    val goal: String = "",
+    val maritalStatus: String = "",
+    val heightCm: Int = 0,
+    val weightKg: Int = 0,
     val languages: String = "",
     val languageCodes: List<String> = emptyList(),
     val job: String = "",
@@ -16,6 +20,7 @@ data class HostModel(
     val smoking: String = "",
     val bio: String = "",
     val photoUrl: String = "",
+    val photos: List<String> = emptyList(), // حد أقصى 6 صور
     val rating: Double = 5.0,
     val reviewsCount: Long = 0L,
     val totalCalls: Long = 0L,
