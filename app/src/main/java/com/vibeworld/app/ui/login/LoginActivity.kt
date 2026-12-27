@@ -49,6 +49,11 @@ class LoginActivity : AppCompatActivity() {
         if (currentUser != null) {
             lifecycleScope.launch {
                 val user = UserRepository.getUser(currentUser.uid).getOrNull()
+                if (user != null && user.status == "banned") {
+                    forceSignOutBanned()
+                    setupUi()
+                    return@launch
+                }
                 if (user != null && user.onboardingCompleted) {
                     goToMain()
                 } else {
@@ -58,6 +63,10 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
+        setupUi()
+    }
+
+    private fun setupUi() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -95,6 +104,11 @@ class LoginActivity : AppCompatActivity() {
             authResult.onSuccess { firebaseUser ->
                 val userResult = UserRepository.getOrCreateUser(firebaseUser)
                 userResult.onSuccess { user ->
+                    if (user.status == "banned") {
+                        forceSignOutBanned()
+                        binding.btnGoogleSignIn.isEnabled = true
+                        return@onSuccess
+                    }
                     if (user.onboardingCompleted) {
                         goToMain()
                     } else {
@@ -117,6 +131,14 @@ class LoginActivity : AppCompatActivity() {
                 ).show()
             }
         }
+    }
+
+    private fun forceSignOutBanned() {
+        AuthRepository.signOut()
+        if (::googleSignInClient.isInitialized) {
+            googleSignInClient.signOut()
+        }
+        Toast.makeText(this, "تم حظر حسابك من طرف الإدارة", Toast.LENGTH_LONG).show()
     }
 
     private fun goToMain() {
