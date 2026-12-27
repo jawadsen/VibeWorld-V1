@@ -6,9 +6,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -16,7 +19,10 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.vibeworld.app.R
 import com.vibeworld.app.core.LocaleHelper
+import com.vibeworld.app.data.model.HostModel
+import com.vibeworld.app.data.model.UserModel
 import com.vibeworld.app.data.repository.AuthRepository
+import com.vibeworld.app.data.repository.HostRepository
 import com.vibeworld.app.data.repository.UserRepository
 import com.vibeworld.app.ui.earnings.HostEarningsActivity
 import com.vibeworld.app.ui.login.LoginActivity
@@ -24,6 +30,8 @@ import com.vibeworld.app.ui.wallet.WalletActivity
 import kotlinx.coroutines.launch
 
 class AccountFragment : Fragment() {
+    private var currentUserModel: UserModel? = null
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx = requireContext()
         val scroll = ScrollView(ctx).apply { setBackgroundColor(ContextCompat.getColor(ctx, R.color.vw_bg)) }
@@ -49,6 +57,7 @@ class AccountFragment : Fragment() {
         if (uid != null) {
             viewLifecycleOwner.lifecycleScope.launch {
                 val u = UserRepository.getUser(uid).getOrNull() ?: return@launch
+                currentUserModel = u
                 tvHeader.text = "${u.name.ifBlank { getString(R.string.app_name) }}\n${u.email}\n🪙 %,d".format(u.coinsBalance)
             }
         }
@@ -69,6 +78,9 @@ class AccountFragment : Fragment() {
 
         addBtn(getString(R.string.my_wallet), R.color.vw_teal) {
             startActivity(Intent(ctx, WalletActivity::class.java))
+        }
+        addBtn("تقديم طلب للعمل كمضيف/ة", R.color.vw_teal_dark) {
+            showHostRequestDialog()
         }
         addBtn(getString(R.string.host_earnings), R.color.vw_teal_dark) {
             startActivity(Intent(ctx, HostEarningsActivity::class.java))
@@ -94,5 +106,55 @@ class AccountFragment : Fragment() {
 
         scroll.addView(box)
         return scroll
+    }
+
+    private fun showHostRequestDialog() {
+        val ctx = requireContext()
+        val user = currentUserModel
+        val uid = AuthRepository.currentUid
+        if (uid.isNullOrBlank()) return
+
+        val container = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 8)
+        }
+        val etCountry = EditText(ctx).apply {
+            hint = "البلد (مثال: المغرب)"
+            setText(user?.country.orEmpty())
+        }
+        val etLanguages = EditText(ctx).apply { hint = "اللغات (مثال: العربية، الفرنسية)" }
+        val etJob = EditText(ctx).apply { hint = "المهنة أو التخصص" }
+        val etBio = EditText(ctx).apply { hint = "نبذة مختصرة عنك" }
+
+        container.addView(etCountry)
+        container.addView(etLanguages)
+        container.addView(etJob)
+        container.addView(etBio)
+
+        AlertDialog.Builder(ctx)
+            .setTitle("تقديم طلب كمضيف/ة")
+            .setView(container)
+            .setNegativeButton("إلغاء", null)
+            .setPositiveButton("إرسال الطلب") { _, _ ->
+                val host = HostModel(
+                    uid = uid,
+                    name = user?.name ?: AuthRepository.currentUser?.displayName.orEmpty(),
+                    age = if ((user?.age ?: 0) >= 18) user!!.age else 18,
+                    country = etCountry.text.toString().trim(),
+                    languages = etLanguages.text.toString().trim(),
+                    job = etJob.text.toString().trim(),
+                    bio = etBio.text.toString().trim(),
+                    photoUrl = user?.photoUrl.orEmpty()
+                )
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val result = HostRepository.submitHostRequest(host)
+                    result.onSuccess {
+                        Toast.makeText(ctx, "تم إرسال طلبك بنجاح وهو الآن قيد مراجعة الإدارة", Toast.LENGTH_LONG).show()
+                    }.onFailure { err ->
+                        Toast.makeText(ctx, "خطأ: ${err.localizedMessage}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .show()
     }
 }
