@@ -16,6 +16,7 @@ import com.vibeworld.app.data.repository.AuthRepository
 import com.vibeworld.app.data.repository.UserRepository
 import com.vibeworld.app.databinding.ActivityLoginBinding
 import com.vibeworld.app.ui.main.MainActivity
+import com.vibeworld.app.ui.onboarding.OnboardingActivity
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
@@ -43,9 +44,18 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // إذا كان المستخدم ديجا مسجل الدخول، دوزو مباشرة للرئيسية
-        if (AuthRepository.currentUser != null) {
-            goToMain()
+        // إذا كان المستخدم ديجا مسجل الدخول، نتحققو واش كمّل الإعداد
+        val currentUser = AuthRepository.currentUser
+        if (currentUser != null) {
+            lifecycleScope.launch {
+                val userResult = UserRepository.getUser(currentUser.uid)
+                val user = userResult.getOrNull()
+                if (user != null && user.onboardingCompleted) {
+                    goToMain()
+                } else {
+                    goToOnboarding()
+                }
+            }
             return
         }
 
@@ -73,8 +83,12 @@ class LoginActivity : AppCompatActivity() {
             val authResult = AuthRepository.signInWithGoogle(idToken)
             authResult.onSuccess { firebaseUser ->
                 val userResult = UserRepository.getOrCreateUser(firebaseUser)
-                userResult.onSuccess {
-                    goToMain()
+                userResult.onSuccess { user ->
+                    if (user.onboardingCompleted) {
+                        goToMain()
+                    } else {
+                        goToOnboarding()
+                    }
                 }.onFailure { err ->
                     binding.btnGoogleSignIn.isEnabled = true
                     Toast.makeText(
@@ -96,6 +110,11 @@ class LoginActivity : AppCompatActivity() {
 
     private fun goToMain() {
         startActivity(Intent(this, MainActivity::class.java))
+        finish()
+    }
+
+    private fun goToOnboarding() {
+        startActivity(Intent(this, OnboardingActivity::class.java))
         finish()
     }
 }
