@@ -2,11 +2,13 @@ package com.vibeworld.app.ui.main
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -15,6 +17,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import coil.load
+import coil.transform.CircleCropTransformation
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.vibeworld.app.R
@@ -37,8 +41,24 @@ class AccountFragment : Fragment() {
         val scroll = ScrollView(ctx).apply { setBackgroundColor(ContextCompat.getColor(ctx, R.color.vw_bg)) }
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(40, 48, 40, 40)
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(40, 56, 40, 40)
         }
+
+        val ivAvatar = ImageView(ctx).apply {
+            val size = (104 * resources.displayMetrics.density).toInt()
+            layoutParams = LinearLayout.LayoutParams(size, size).apply { bottomMargin = 20 }
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setImageResource(R.drawable.avatar_male)
+            val googlePhoto = AuthRepository.currentUser?.photoUrl?.toString()
+            if (!googlePhoto.isNullOrBlank()) {
+                load(googlePhoto) {
+                    crossfade(true)
+                    transformations(CircleCropTransformation())
+                }
+            }
+        }
+        box.addView(ivAvatar)
 
         val tvHeader = TextView(ctx).apply {
             val user = AuthRepository.currentUser
@@ -47,7 +67,8 @@ class AccountFragment : Fragment() {
             } else {
                 "${getString(R.string.app_name)} • ${getString(R.string.role_member)}"
             }
-            textSize = 20f
+            textSize = 18f
+            gravity = Gravity.CENTER
             setTextColor(ContextCompat.getColor(ctx, R.color.vw_teal_dark))
             setPadding(0, 0, 0, 32)
         }
@@ -58,6 +79,14 @@ class AccountFragment : Fragment() {
             viewLifecycleOwner.lifecycleScope.launch {
                 val u = UserRepository.getUser(uid).getOrNull() ?: return@launch
                 currentUserModel = u
+                if (u.photoUrl.isNotBlank()) {
+                    ivAvatar.load(u.photoUrl) {
+                        crossfade(true)
+                        transformations(CircleCropTransformation())
+                    }
+                } else if (u.gender == "female") {
+                    ivAvatar.setImageResource(R.drawable.avatar_female)
+                }
                 tvHeader.text = "${u.name.ifBlank { getString(R.string.app_name) }}\n${u.email}\n🪙 %,d".format(u.coinsBalance)
             }
         }
