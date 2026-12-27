@@ -26,6 +26,8 @@ object UserRepository {
                     role = "member",
                     coinsBalance = 0L,
                     freeTrialUsed = false,
+                    onboardingCompleted = false,
+                    profileCompleted = false,
                     createdAt = System.currentTimeMillis()
                 )
                 docRef.set(newUser).await()
@@ -40,6 +42,28 @@ object UserRepository {
         return try {
             val doc = usersCol.document(uid).get().await()
             Result.success(doc.toObject(UserModel::class.java))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun completeOnboarding(
+        uid: String,
+        gender: String,
+        age: Int,
+        photoUrl: String?
+    ): Result<Unit> {
+        return try {
+            val updates = mutableMapOf<String, Any>(
+                "gender" to gender,
+                "age" to age,
+                "onboardingCompleted" to true
+            )
+            if (!photoUrl.isNullOrBlank()) {
+                updates["photoUrl"] = photoUrl
+            }
+            usersCol.document(uid).update(updates).await()
+            Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
         }
