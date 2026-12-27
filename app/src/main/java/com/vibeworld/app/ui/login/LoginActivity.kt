@@ -2,6 +2,7 @@ package com.vibeworld.app.ui.login
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -44,12 +45,10 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // إذا كان المستخدم ديجا مسجل الدخول، نتحققو واش كمّل الإعداد
         val currentUser = AuthRepository.currentUser
         if (currentUser != null) {
             lifecycleScope.launch {
-                val userResult = UserRepository.getUser(currentUser.uid)
-                val user = userResult.getOrNull()
+                val user = UserRepository.getUser(currentUser.uid).getOrNull()
                 if (user != null && user.onboardingCompleted) {
                     goToMain()
                 } else {
@@ -72,9 +71,21 @@ class LoginActivity : AppCompatActivity() {
             googleSignInLauncher.launch(googleSignInClient.signInIntent)
         }
 
-        binding.btnLangAr.setOnClickListener { LocaleHelper.applyLanguage("ar") }
-        binding.btnLangEn.setOnClickListener { LocaleHelper.applyLanguage("en") }
-        binding.btnLangFr.setOnClickListener { LocaleHelper.applyLanguage("fr") }
+        binding.btnLanguage.setOnClickListener { view ->
+            val popup = PopupMenu(this, view)
+            popup.menu.add(0, 1, 0, "العربية")
+            popup.menu.add(0, 2, 1, "English")
+            popup.menu.add(0, 3, 2, "Français")
+            popup.setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    1 -> LocaleHelper.applyLanguage("ar")
+                    2 -> LocaleHelper.applyLanguage("en")
+                    3 -> LocaleHelper.applyLanguage("fr")
+                }
+                true
+            }
+            popup.show()
+        }
     }
 
     private fun firebaseAuthWithGoogle(idToken: String) {
