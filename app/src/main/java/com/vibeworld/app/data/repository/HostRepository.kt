@@ -33,4 +33,23 @@ object HostRepository {
             Result.failure(e)
         }
     }
+
+    suspend fun submitHostRequest(host: HostModel): Result<Unit> {
+        return try {
+            val now = System.currentTimeMillis()
+            val payload = host.copy(
+                id = host.uid,
+                status = "pending",
+                isVerified = false,
+                isBanned = false,
+                isBusy = false,
+                createdAt = now,
+                updatedAt = now
+            )
+            hostsCol.document(host.uid).set(payload).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }
