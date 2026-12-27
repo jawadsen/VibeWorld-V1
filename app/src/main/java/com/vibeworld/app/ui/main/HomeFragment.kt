@@ -6,48 +6,76 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.vibeworld.app.R
-import com.vibeworld.app.data.model.HostProfile
-import com.vibeworld.app.data.repository.DemoRepository
+import com.vibeworld.app.data.model.HostModel
+import com.vibeworld.app.data.repository.AuthRepository
+import com.vibeworld.app.data.repository.HostRepository
+import com.vibeworld.app.data.repository.UserRepository
 import com.vibeworld.app.databinding.FragmentHomeBinding
 import com.vibeworld.app.databinding.ItemHostCardBinding
 import com.vibeworld.app.ui.profile.ProfileActivity
 import com.vibeworld.app.ui.wallet.WalletActivity
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private var selectedFilter = "ALL"
+    private var profileReminderShown = false
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        binding.tvCoinsBalance.text = "🪙 %,d".format(DemoRepository.memberCoins)
+        binding.tvCoinsBalance.text = "🪙 0 +"
         binding.pillCoins.setOnClickListener {
             startActivity(Intent(requireContext(), WalletActivity::class.java))
         }
 
         binding.rvHosts.layoutManager = GridLayoutManager(requireContext(), 2)
         setupFilters()
+        loadUserDataAndReminder()
         refreshHosts()
     }
 
     override fun onResume() {
         super.onResume()
-        _binding?.tvCoinsBalance?.text = "🪙 %,d".format(DemoRepository.memberCoins)
+        loadUserDataAndReminder()
+    }
+
+    private fun loadUserDataAndReminder() {
+        val uid = AuthRepository.currentUid ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val user = UserRepository.getUser(uid).getOrNull() ?: return@launch
+            _binding?.tvCoinsBalance?.text = "🪙 %,d +".format(user.coinsBalance)
+
+            if (!user.profileCompleted && !profileReminderShown && isAdded) {
+                profileReminderShown = true
+                AlertDialog.Builder(requireContext())
+                    .setTitle("أكمل ملفك الشخصي")
+                    .setMessage("ملفك الشخصي لا يزال غير مكتمل. يرجى إضافة باقي معلوماتك الأساسية (البلد، النبذة، والمهنة) لزيادة فرص التفاعل.")
+                    .setPositiveButton("لاحقاً", null)
+                    .setNeutralButton("حسناً", null)
+                    .show()
+            }
+        }
     }
 
     private fun setupFilters() {
         val filters = listOf(
             "ALL" to getString(R.string.filter_all),
-            "MARRIAGE" to getString(R.string.filter_marriage),
             "المغرب" to "🇲🇦 المغرب",
             "الجزائر" to "🇩🇿 الجزائر",
             "مصر" to "🇪🇬 مصر",
@@ -86,15 +114,15 @@ class HomeFragment : Fragment() {
     }
 
     private fun refreshHosts() {
-        val list = when (selectedFilter) {
-            "ALL" -> DemoRepository.hosts
-            "MARRIAGE" -> DemoRepository.hosts.filter { it.marriageIntent }
-            else -> DemoRepository.hosts.filter { it.country == selectedFilter }
-        }
-        binding.rvHosts.adapter = HostAdapter(list) { host ->
-            startActivity(Intent(requireContext(), ProfileActivity::class.java).apply {
-                putExtra("host_id", host.id)
-            })
+        val countryFilter = if (selectedFilter == "ALL") null else selectedFilter
+        viewLifecycleOwner.lifecycleScope.launch {
+            val hosts = HostRepository.getApprovedHosts(countryFilter).getOrDefault(emptyList())
+            val b = _binding ?: return@launch
+            b.rvHosts.adapter = HostAdapter(hosts) { host ->
+                startActivity(Intent(requireContext(), ProfileActivity::class.java).apply {
+                    putExtra("host_id", host.id)
+                })
+            }
         }
     }
 
@@ -104,8 +132,8 @@ class HomeFragment : Fragment() {
     }
 
     private class HostAdapter(
-        private val items: List<HostProfile>,
-        private val onClick: (HostProfile) -> Unit
+        private val items: List<HostModel>,
+        private val onClick: (HostModel) -> Unit
     ) : RecyclerView.Adapter<HostAdapter.VH>() {
 
         inner class VH(val b: ItemHostCardBinding) : RecyclerView.ViewHolder(b.root)
