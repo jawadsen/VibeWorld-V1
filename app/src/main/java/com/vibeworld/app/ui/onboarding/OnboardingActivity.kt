@@ -8,18 +8,20 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.vibeworld.app.R
 import com.vibeworld.app.data.repository.AuthRepository
 import com.vibeworld.app.data.repository.UserRepository
 import com.vibeworld.app.databinding.ActivityOnboardingBinding
 import com.vibeworld.app.ui.main.MainActivity
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 class OnboardingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityOnboardingBinding
     private var currentStep = 1
     private var selectedGender = ""
-    private var selectedAge = 0
+    private var selectedAge = 24
     private var selectedPhotoUri: Uri? = null
 
     private val pickImageLauncher = registerForActivityResult(
@@ -36,13 +38,17 @@ class OnboardingActivity : AppCompatActivity() {
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.btnMale.setOnClickListener {
+        setupDatePicker()
+
+        binding.cardMale.setOnClickListener {
             selectedGender = "male"
+            binding.ivAvatarPreview.setImageResource(R.drawable.avatar_male)
             goToStep(2)
         }
 
-        binding.btnFemale.setOnClickListener {
+        binding.cardFemale.setOnClickListener {
             selectedGender = "female"
+            binding.ivAvatarPreview.setImageResource(R.drawable.avatar_female)
             goToStep(2)
         }
 
@@ -59,9 +65,13 @@ class OnboardingActivity : AppCompatActivity() {
         binding.btnNext.setOnClickListener {
             when (currentStep) {
                 2 -> {
-                    val age = binding.etAge.text.toString().trim().toIntOrNull() ?: 0
-                    if (age < 18 || age > 99) {
-                        Toast.makeText(this, "يجب أن يكون العمر 18 سنة أو أكثر", Toast.LENGTH_SHORT).show()
+                    val age = calculateAge(
+                        binding.datePickerBirth.year,
+                        binding.datePickerBirth.month,
+                        binding.datePickerBirth.dayOfMonth
+                    )
+                    if (age < 18) {
+                        Toast.makeText(this, "يجب أن يكون عمرك 18 سنة أو أكثر", Toast.LENGTH_SHORT).show()
                         return@setOnClickListener
                     }
                     selectedAge = age
@@ -72,6 +82,30 @@ class OnboardingActivity : AppCompatActivity() {
         }
 
         goToStep(1)
+    }
+
+    private fun setupDatePicker() {
+        val defaultYear = Calendar.getInstance().get(Calendar.YEAR) - 24
+        val maxCalendar = Calendar.getInstance().apply {
+            add(Calendar.YEAR, -18)
+        }
+        binding.datePickerBirth.maxDate = maxCalendar.timeInMillis
+        binding.datePickerBirth.init(defaultYear, 0, 1) { _, year, month, day ->
+            val age = calculateAge(year, month, day)
+            selectedAge = age
+            binding.tvAgePreview.text = "العمر: $age سنة"
+        }
+        binding.tvAgePreview.text = "العمر: ${calculateAge(defaultYear, 0, 1)} سنة"
+    }
+
+    private fun calculateAge(year: Int, month: Int, day: Int): Int {
+        val today = Calendar.getInstance()
+        val birth = Calendar.getInstance().apply { set(year, month, day) }
+        var age = today.get(Calendar.YEAR) - birth.get(Calendar.YEAR)
+        if (today.get(Calendar.DAY_OF_YEAR) < birth.get(Calendar.DAY_OF_YEAR)) {
+            age--
+        }
+        return age
     }
 
     private fun goToStep(step: Int) {
@@ -86,9 +120,9 @@ class OnboardingActivity : AppCompatActivity() {
         binding.btnNext.visibility = if (step > 1) View.VISIBLE else View.GONE
 
         when (step) {
-            1 -> binding.tvTitle.text = "اختر الجنس"
+            1 -> binding.tvTitle.text = "اختر جنسك"
             2 -> {
-                binding.tvTitle.text = "أدخل عمرك"
+                binding.tvTitle.text = "ما هو تاريخ ميلادك؟"
                 binding.btnNext.text = "التالي"
             }
             3 -> {
