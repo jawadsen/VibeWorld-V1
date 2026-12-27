@@ -28,5 +28,10 @@
         <activity android:name=".ui.earnings.HostEarningsActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ui.call.CallActivity" android:exported="false" android:screenOrientation="portrait" />
 
+        <activity
+            android:name=".ui.onboarding.OnboardingActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
     </application>
 </manifest>
