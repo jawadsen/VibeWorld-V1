@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 import com.vibeworld.app.R
 import com.vibeworld.app.data.model.HostModel
 import com.vibeworld.app.data.repository.AuthRepository
@@ -146,9 +147,39 @@ class HomeFragment : Fragment() {
         override fun onBindViewHolder(holder: VH, position: Int) {
             val item = items[position]
             val ctx = holder.itemView.context
-            holder.b.tvFlagAvatar.text = item.flag
-            holder.b.tvHostName.text = "${item.name}, ${item.age}"
-            holder.b.tvHostMeta.text = "${item.country} • ★ ${item.rating}"
+
+            if (item.photoUrl.isNotBlank() && item.photoUrl.startsWith("http")) {
+                holder.b.tvFlagAvatar.visibility = View.GONE
+                holder.b.ivHostPhoto.visibility = View.VISIBLE
+                holder.b.ivHostPhoto.load(item.photoUrl) {
+                    crossfade(true)
+                    placeholder(R.drawable.avatar_female)
+                    error(R.drawable.avatar_female)
+                }
+            } else {
+                holder.b.ivHostPhoto.visibility = View.GONE
+                holder.b.tvFlagAvatar.visibility = View.VISIBLE
+                holder.b.tvFlagAvatar.text = item.flag.ifBlank { "🌍" }
+            }
+
+            if (item.isOnline) {
+                holder.b.tvStatusBadge.text = "● متصل الآن"
+                holder.b.tvStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.vw_green_online))
+            } else {
+                holder.b.tvStatusBadge.text = "○ غير متصل"
+                holder.b.tvStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.vw_text_secondary))
+            }
+
+            if (item.goal.isNotBlank()) {
+                holder.b.tvGoalBadge.visibility = View.VISIBLE
+                holder.b.tvGoalBadge.text = item.goal
+            } else {
+                holder.b.tvGoalBadge.visibility = View.GONE
+            }
+
+            val verified = if (item.isVerified) " ✓" else ""
+            holder.b.tvHostName.text = "${item.name}, ${item.age}$verified"
+            holder.b.tvHostMeta.text = "${item.flag} ${item.country} • ★ ${item.rating}"
             holder.b.tvVideoRate.text = ctx.getString(R.string.video_rate, item.videoCoinsPerMin)
             holder.b.tvVoiceRate.text = ctx.getString(R.string.voice_rate, item.voiceCoinsPerMin)
             holder.itemView.setOnClickListener { onClick(item) }
