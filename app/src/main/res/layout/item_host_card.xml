@@ -12,8 +12,15 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="150dp"
+        android:layout_height="165dp"
         android:background="@drawable/bg_teal_card">
+
+        <ImageView
+            android:id="@+id/ivHostPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/app_name"
+            android:scaleType="centerCrop" />
 
         <TextView
             android:id="@+id/tvFlagAvatar"
@@ -24,19 +31,21 @@
             android:textSize="48sp" />
 
         <TextView
+            android:id="@+id/tvStatusBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|start"
             android:layout_margin="8dp"
             android:background="@drawable/bg_online_badge"
             android:paddingHorizontal="8dp"
-            android:paddingVertical="2dp"
+            android:paddingVertical="3dp"
             android:text="@string/status_online"
             android:textColor="@color/vw_green_online"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvGoalBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|start"
